@@ -98,41 +98,31 @@ function filterLetterPositions(wordList) {
 }
 
 function filterIncludedLettersButNotHere(wordList) {
-  const firstLetter = document.getElementById("exFirst").value;
-  const secondLetter = document.getElementById("exSecond").value;
-  const thirdLetter = document.getElementById("exThird").value;
-  const fourthLetter = document.getElementById("exFourth").value;
-  const fifthLetter = document.getElementById("exFifth").value;
-  
-  if (!firstLetter && !secondLetter && !thirdLetter && !fourthLetter && !fifthLetter) {
+  const inputIds = ["exFirst", "exSecond", "exThird", "exFourth", "exFifth"];
+  // One list of letters per position; each box may hold several letters
+  const lettersByPosition = inputIds.map(id =>
+    [...document.getElementById(id).value.toLowerCase()].filter(l => /[a-z]/.test(l))
+  );
+  const requiredLetters = [...new Set(lettersByPosition.flat())];
+
+  if (requiredLetters.length === 0) {
     return wordList;
   }
-  
+
   let results = [];
   for (let w of wordList) {
-    if (firstLetter && w[0] === firstLetter) {
+    const word = w.toLowerCase();
+    // None of the letters may sit in the position they were typed under...
+    if (lettersByPosition.some((letters, i) => letters.includes(word[i]))) {
       continue;
     }
-    
-    if (secondLetter && w[1] === secondLetter) {
+    // ...but every one of them must appear somewhere in the word
+    if (!requiredLetters.every(l => word.includes(l))) {
       continue;
     }
-    
-    if (thirdLetter && w[2] === thirdLetter) {
-      continue;
-    }
-    
-    if (fourthLetter && w[3] === fourthLetter) {
-      continue;
-    }
-    
-    if (fifthLetter && w[4] === fifthLetter) {
-      continue;
-    }
-  
     results.push(w);
-  }  
-  
+  }
+
   return results;
 }
 
