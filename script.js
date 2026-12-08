@@ -229,6 +229,17 @@ function handleSingleInput(e) {
   }
 }
 
+// "Include But NOT HERE" boxes hold several letters each, so typing does not
+// jump to the next box. Keeps only distinct lowercase letters.
+function handleMultiInput(e) {
+  const cleaned = [...new Set(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))].join("");
+  if (cleaned !== e.target.value) {
+    e.target.value = cleaned;
+  }
+  filterResults();
+  showResults();
+}
+
 function jumpToPreviousBox(e) {
   if (e.target.value !== "") { return; }
   const prev = e.target.previousElementSibling;
@@ -331,4 +342,11 @@ if (txtLetterBoxes) {
     txt.addEventListener('keydown', handleSingleKeydown);
     txt.addEventListener('beforeinput', handleSingleBeforeInput);
   }
+}
+
+const txtMultiLetterBoxes = document.getElementsByClassName("multiLetters");
+for (let txt of txtMultiLetterBoxes) {
+  txt.addEventListener('input', handleMultiInput);
+  txt.addEventListener('keydown', handleSingleKeydown);
+  txt.addEventListener('beforeinput', handleSingleBeforeInput);
 }
