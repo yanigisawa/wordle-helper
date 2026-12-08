@@ -182,7 +182,8 @@ input.singleLetters {
 /* "Include But NOT HERE" boxes: each can hold several letters, so they
    stretch to share the row. Keep font-size at 16px or iOS zooms on focus. */
 input.multiLetters {
-  font-family: Verdana, sans-serif;
+  /* Arial is narrower than Verdana, so five letters fit on a 320px screen */
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 16px;
   background: #FFFFFF;
   border: 1px solid #000000;
@@ -195,7 +196,6 @@ input.multiLetters {
   margin: 0.25rem 0.5rem;
   padding: 0 0.25rem;
   text-align: center;
-  letter-spacing: 0.05em;
 }
 
 #letterBoxes,
@@ -280,7 +280,8 @@ p {
   }
   input.multiLetters {
     height: 38px;
-    margin: 0.2rem 0.3rem;
+    margin: 0.2rem 0.15rem;
+    padding: 0 2px;
   }
   p {
     font-size: 1rem;

@@ -11,7 +11,6 @@ function showResults() {
 function filterIncludeLetters(wordList) {
   const txtInclude = document.getElementById("include");
   const letters = [...txtInclude.value];
-  console.log("letters length", letters.length);
   if (letters.length === 0) {
     return wordList;
   }
@@ -19,7 +18,6 @@ function filterIncludeLetters(wordList) {
   for (let w of wordList) {
     let include = false;
     for (let l of letters) {
-      console.log(`${w} includes ${l} => ${!w.includes(l)}`);
       if (!w.toLowerCase().includes(l.toLowerCase())) {
         include = false;
         break;
@@ -36,7 +34,6 @@ function filterIncludeLetters(wordList) {
 function filterExcludeLetters(wordList) {
   const txtExclude = document.getElementById("exclude");
   const letters = [...txtExclude.value];
-  console.log("letters length", letters.length);
   if (letters.length === 0) {
     return wordList;
   }
@@ -199,7 +196,6 @@ function filterResults() {
 }
 
 function handleGroupInput(e) {
-  console.log("Entered", e.target.value, " into ", e.target.id);
   filterResults();
   showResults();
 }
@@ -217,7 +213,6 @@ function refreshOptions() {
 }
 
 function handleSingleInput(e) {
-  console.log("Entered", e.target.value, " into ", e.target.id);
   filterResults();
   showResults();
   if (e.target.value.length === 1) {
@@ -229,10 +224,15 @@ function handleSingleInput(e) {
   }
 }
 
+const MAX_LETTERS_PER_BOX = 5;
+
 // "Include But NOT HERE" boxes hold several letters each, so typing does not
 // jump to the next box. Keeps only distinct lowercase letters.
 function handleMultiInput(e) {
-  const cleaned = [...new Set(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))].join("");
+  // The 5-letter cap is applied here, after cleaning, rather than with a
+  // maxlength attribute, which would cut a paste like "o, r, t" before cleaning
+  const cleaned = [...new Set(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))]
+    .slice(0, MAX_LETTERS_PER_BOX).join("");
   if (cleaned !== e.target.value) {
     e.target.value = cleaned;
   }
@@ -310,7 +310,6 @@ function getWordListStats(wordList) {
   }  
   
   function sortItems(a, b) {
-    console.log(a, b);
     if (a[1] < b[1]) { return 1}
     if (b[1] < a[1]) { return -1};
     return 0;
