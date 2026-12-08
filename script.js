@@ -11,7 +11,6 @@ function showResults() {
 function filterIncludeLetters(wordList) {
   const txtInclude = document.getElementById("include");
   const letters = [...txtInclude.value];
-  console.log("letters length", letters.length);
   if (letters.length === 0) {
     return wordList;
   }
@@ -19,7 +18,6 @@ function filterIncludeLetters(wordList) {
   for (let w of wordList) {
     let include = false;
     for (let l of letters) {
-      console.log(`${w} includes ${l} => ${!w.includes(l)}`);
       if (!w.toLowerCase().includes(l.toLowerCase())) {
         include = false;
         break;
@@ -36,7 +34,6 @@ function filterIncludeLetters(wordList) {
 function filterExcludeLetters(wordList) {
   const txtExclude = document.getElementById("exclude");
   const letters = [...txtExclude.value];
-  console.log("letters length", letters.length);
   if (letters.length === 0) {
     return wordList;
   }
@@ -98,41 +95,31 @@ function filterLetterPositions(wordList) {
 }
 
 function filterIncludedLettersButNotHere(wordList) {
-  const firstLetter = document.getElementById("exFirst").value;
-  const secondLetter = document.getElementById("exSecond").value;
-  const thirdLetter = document.getElementById("exThird").value;
-  const fourthLetter = document.getElementById("exFourth").value;
-  const fifthLetter = document.getElementById("exFifth").value;
-  
-  if (!firstLetter && !secondLetter && !thirdLetter && !fourthLetter && !fifthLetter) {
+  const inputIds = ["exFirst", "exSecond", "exThird", "exFourth", "exFifth"];
+  // One list of letters per position; each box may hold several letters
+  const lettersByPosition = inputIds.map(id =>
+    [...document.getElementById(id).value.toLowerCase()].filter(l => /[a-z]/.test(l))
+  );
+  const requiredLetters = [...new Set(lettersByPosition.flat())];
+
+  if (requiredLetters.length === 0) {
     return wordList;
   }
-  
+
   let results = [];
   for (let w of wordList) {
-    if (firstLetter && w[0] === firstLetter) {
+    const word = w.toLowerCase();
+    // None of the letters may sit in the position they were typed under...
+    if (lettersByPosition.some((letters, i) => letters.includes(word[i]))) {
       continue;
     }
-    
-    if (secondLetter && w[1] === secondLetter) {
+    // ...but every one of them must appear somewhere in the word
+    if (!requiredLetters.every(l => word.includes(l))) {
       continue;
     }
-    
-    if (thirdLetter && w[2] === thirdLetter) {
-      continue;
-    }
-    
-    if (fourthLetter && w[3] === fourthLetter) {
-      continue;
-    }
-    
-    if (fifthLetter && w[4] === fifthLetter) {
-      continue;
-    }
-  
     results.push(w);
-  }  
-  
+  }
+
   return results;
 }
 
@@ -209,7 +196,6 @@ function filterResults() {
 }
 
 function handleGroupInput(e) {
-  console.log("Entered", e.target.value, " into ", e.target.id);
   filterResults();
   showResults();
 }
@@ -227,7 +213,6 @@ function refreshOptions() {
 }
 
 function handleSingleInput(e) {
-  console.log("Entered", e.target.value, " into ", e.target.id);
   filterResults();
   showResults();
   if (e.target.value.length === 1) {
@@ -239,13 +224,34 @@ function handleSingleInput(e) {
   }
 }
 
+const MAX_LETTERS_PER_BOX = 5;
+
+// "Include But NOT HERE" boxes hold several letters each, so typing does not
+// jump to the next box. Keeps only distinct lowercase letters.
+function handleMultiInput(e) {
+  // The 5-letter cap is applied here, after cleaning, rather than with a
+  // maxlength attribute, which would cut a paste like "o, r, t" before cleaning
+  const cleaned = [...new Set(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))]
+    .slice(0, MAX_LETTERS_PER_BOX).join("");
+  if (cleaned !== e.target.value) {
+    e.target.value = cleaned;
+  }
+  filterResults();
+  showResults();
+}
+
 function jumpToPreviousBox(e) {
   if (e.target.value !== "") { return; }
   const prev = e.target.previousElementSibling;
   if (prev) {
     e.preventDefault();
     prev.focus();
-    prev.select();
+    if (prev.classList.contains("multiLetters")) {
+      // Caret at the end, so the next backspace removes one letter, not all
+      prev.setSelectionRange(prev.value.length, prev.value.length);
+    } else {
+      prev.select();
+    }
   }
 }
 
@@ -304,7 +310,6 @@ function getWordListStats(wordList) {
   }  
   
   function sortItems(a, b) {
-    console.log(a, b);
     if (a[1] < b[1]) { return 1}
     if (b[1] < a[1]) { return -1};
     return 0;
@@ -341,4 +346,11 @@ if (txtLetterBoxes) {
     txt.addEventListener('keydown', handleSingleKeydown);
     txt.addEventListener('beforeinput', handleSingleBeforeInput);
   }
+}
+
+const txtMultiLetterBoxes = document.getElementsByClassName("multiLetters");
+for (let txt of txtMultiLetterBoxes) {
+  txt.addEventListener('input', handleMultiInput);
+  txt.addEventListener('keydown', handleSingleKeydown);
+  txt.addEventListener('beforeinput', handleSingleBeforeInput);
 }
