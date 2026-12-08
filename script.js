@@ -246,7 +246,12 @@ function jumpToPreviousBox(e) {
   if (prev) {
     e.preventDefault();
     prev.focus();
-    prev.select();
+    if (prev.classList.contains("multiLetters")) {
+      // Caret at the end, so the next backspace removes one letter, not all
+      prev.setSelectionRange(prev.value.length, prev.value.length);
+    } else {
+      prev.select();
+    }
   }
 }
 

@@ -60,15 +60,16 @@ spacing, and `font-size: 16px` at every breakpoint.
   anything that isn't a–z, drop repeated letters), then re-filter and show
   results. No auto-jump to the next box.
 - Backspace in an empty box still moves focus to the previous box (existing
-  `keydown` / `beforeinput` handlers are reused).
+  `keydown` / `beforeinput` handlers are reused). When the previous box is a
+  multi-letter box the caret goes to the end of its text rather than selecting
+  it all, so one more backspace removes one letter.
 - `handleSingleInput` and the "Known Letter Positions" row are untouched.
 - `filterIncludedLettersButNotHere` reads each box as a set of letters. A word
   is rejected if its letter at position *i* is any letter in box *i*.
-- **Builder's call, not yet confirmed by the user:** the same filter also
-  rejects words that don't contain every letter typed in these boxes, so the
-  section does what its heading says and the player no longer has to retype
-  those letters in the "+" field. Proposed in conversation; the user did not
-  object. Easy to drop if unwanted.
+- The same filter also rejects words that don't contain every letter typed
+  in these boxes, so the section does what its heading says and the player no
+  longer has to retype those letters in the "+" field. Proposed by the
+  builder; confirmed by the user on 2026-12-08.
 - `getKnownLetters` already walks every character of each box, so the stats
   list needs no change.
 
