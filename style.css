@@ -179,23 +179,36 @@ input.singleLetters {
   margin: 0.25rem 0.5rem;
 }
 
-/* "Include But NOT HERE" boxes: each can hold several letters, so they
-   stretch to share the row. Keep font-size at 16px or iOS zooms on focus. */
-input.multiLetters {
-  /* Arial is narrower than Verdana, so five letters fit on a 320px screen */
-  font-family: Arial, Helvetica, sans-serif;
+/* "Include But NOT HERE" boxes: each holds up to five letters but is only
+   three letters wide, so letters four and five wrap onto a second line
+   instead of scrolling sideways. Monospace makes the wrap land after exactly
+   three letters. Keep font-size at 16px or iOS zooms on focus. */
+textarea.multiLetters {
+  --box-height: 45px;
+  --line-height: 18px;
+  font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
   font-size: 16px;
+  line-height: var(--line-height);
   background: #FFFFFF;
   border: 1px solid #000000;
   box-sizing: border-box;
   border-radius: 4px;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 5.5rem;
-  height: 45px;
+  flex: 0 0 auto;
+  /* 3 letters plus half a letter of slack, so a 4th never fits on the line */
+  width: calc(3.5ch + 0.5rem + 2px);
+  height: var(--box-height);
   margin: 0.25rem 0.5rem;
-  padding: 0 0.25rem;
+  /* Centre one line vertically; .twoLines (set in script.js) centres two */
+  padding: calc((var(--box-height) - 2px - var(--line-height)) / 2) 0.25rem 0;
   text-align: center;
+  word-break: break-all;
+  white-space: pre-wrap;
+  overflow: hidden;
+  resize: none;
+}
+
+textarea.multiLetters.twoLines {
+  padding-top: calc((var(--box-height) - 2px - 2 * var(--line-height)) / 2);
 }
 
 #letterBoxes,
@@ -278,10 +291,9 @@ p {
     height: 38px;
     margin: 0.2rem 0.3rem;
   }
-  input.multiLetters {
-    height: 38px;
+  textarea.multiLetters {
+    --box-height: 38px;
     margin: 0.2rem 0.15rem;
-    padding: 0 2px;
   }
   p {
     font-size: 1rem;

@@ -236,6 +236,8 @@ function handleMultiInput(e) {
   if (cleaned !== e.target.value) {
     e.target.value = cleaned;
   }
+  // The box is three letters wide; a 4th letter wraps to a second line
+  e.target.classList.toggle("twoLines", cleaned.length > 3);
   filterResults();
   showResults();
 }
